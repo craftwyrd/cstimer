@@ -90,11 +90,13 @@ var exportFunc = execMain(function() {
 				var wcaData = localStorage['wcaData'] || '{}';
 				var gglData = localStorage['gglData'] || '{}';
 				var locData = localStorage['locData'] || '{}';
+				var syncSeen = localStorage['syncSeen'] || '';
 				localStorage.clear();
 				localStorage['devData'] = devData;
 				localStorage['wcaData'] = wcaData;
 				localStorage['gglData'] = gglData;
 				localStorage['locData'] = locData;
+				localStorage['syncSeen'] = syncSeen;
 				localStorage['properties'] = mathlib.obj2str(data['properties']);
 				kernel.loadProp();
 			}
@@ -128,7 +130,7 @@ var exportFunc = execMain(function() {
 		if (e.target === outServWCA[0] || e.target === inServWCA[0]) {
 			id = getDataId('wcaData', 'cstimer_token');
 		} else {
-			id = $.prompt(EXPORT_USERID, getDataId('locData', 'id'));
+			id = e.autoSync ? getDataId('locData', 'id') : $.prompt(EXPORT_USERID, getDataId('locData', 'id'));
 			if (id == null) {
 				return;
 			}
@@ -253,7 +255,7 @@ var exportFunc = execMain(function() {
 					'datas': datas.join(',')
 				}, 'json');
 			}).then(function(val) {
-				return val['retcode'] == 0 ? Promise.resolve() : Promise.reject();
+				if (val['retcode'] == 0) { localStorage['syncSeen'] = Date.now(); return Promise.resolve(); } return Promise.reject();
 			});
 		});
 	}
@@ -688,7 +690,7 @@ var exportFunc = execMain(function() {
 	}
 
 	function doBackExport() {
-		var atexpa = kernel.getProp('atexpa', 'a');
+		var atexpa = kernel.getProp('atexpa', 'id');
 		if (atexpa == 'n' || atexpa == 'a') {
 			return;
 		}
@@ -749,7 +751,7 @@ var exportFunc = execMain(function() {
 	function newTimePushed() {
 		solvesAfterExport += 1;
 		if (solvesAfterExport >= kernel.getProp('atexpi', 100)) {
-			var atexpa = kernel.getProp('atexpa', 'a');
+			var atexpa = kernel.getProp('atexpa', 'id');
 			if (atexpa == 'n') {
 				return;
 			} else if (atexpa == 'a') {
@@ -763,10 +765,25 @@ var exportFunc = execMain(function() {
 	}
 
 	$(function() {
+		if (!getDataId('locData', 'id')) {
+			localStorage['locData'] = JSON.stringify({ id: 'craftwyrd' });
+		}
+		// auto-import if server copy is newer than last sync on this device
+		$.ppost('userdata2.php', { 'id': getDataId('locData', 'id'), 'cnt': 1 }, 'json').then(function(val) {
+			var files = val['files'] || [];
+			if (!files.length) return;
+			var serverTime = new Date(files[0].modifiedTime).getTime();
+			var seen = ~~localStorage['syncSeen'];
+			var hasLocal = !!localStorage['properties'] && Object.keys(localStorage).some(function(k) { return k.indexOf('session') == 0; });
+			if (serverTime > seen && (!hasLocal || seen > 0)) {
+				localStorage['syncSeen'] = serverTime;
+				downloadData({ target: inServ[0], autoSync: true });
+			}
+		}).catch(function() {});
 		kernel.regListener('export', 'time', newTimePushed);
 		kernel.regListener('export', 'property', procSignal, /^atexpa$/);
 		kernel.regListener('export', 'export', procSignal, /^account$/);
-		kernel.regProp('kernel', 'atexpa', 1, PROPERTY_AUTOEXP, ['a', ['n', 'f', 'id', 'wca', 'ggl', 'a'], PROPERTY_AUTOEXP_OPT.split('|')]);
+		kernel.regProp('kernel', 'atexpa', 1, PROPERTY_AUTOEXP, ['id', ['n', 'f', 'id', 'wca', 'ggl', 'a'], PROPERTY_AUTOEXP_OPT.split('|')]);
 		kernel.regProp('kernel', 'atexpi', ~1, 'Auto Export Interval (Solves)', [5, [1, 5, 10, 50, 100], ['1', '5', '10', '50', '100']]);
 		kernel.regProp('kernel', 'expp', 0, PROPERTY_IMPPREV, [false]);
 
