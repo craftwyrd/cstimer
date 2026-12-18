@@ -228,7 +228,7 @@ var exportFunc = execMain(function() {
 			if (ids.length == 0) {
 				prepass = Promise.resolve({'retcode': 0, 'datas': []});
 			} else {
-				prepass = $.ppost('https://cstimer.net/userdata2.php', {
+				prepass = $.ppost('userdata2.php', {
 					'id': id,
 					'exists': ids.join(',')
 				}, 'json');
@@ -247,7 +247,7 @@ var exportFunc = execMain(function() {
 					ids.push(key);
 					datas.push(slices[key]);
 				}
-				return $.ppost('https://cstimer.net/userdata2.php', {
+				return $.ppost('userdata2.php', {
 					'id': id,
 					'ids': ids.join(','),
 					'datas': datas.join(',')
@@ -316,7 +316,7 @@ var exportFunc = execMain(function() {
 				}
 			}
 			target.html(EXPORT_BTN.split('|')[1]);
-			return $.ppost('https://cstimer.net/userdata2.php', {
+			return $.ppost('userdata2.php', {
 				'id': id,
 				'offset': idx - 1
 			}, 'json').then(dataCallback);
@@ -363,7 +363,7 @@ var exportFunc = execMain(function() {
 					if (reqKeys.length == 0) {
 						return {'retcode':0,'datas':{}};
 					}
-					return $.ppost('https://cstimer.net/userdata2.php', {
+					return $.ppost('userdata2.php', {
 						'id': id,
 						'ids': reqKeys.join(',')
 					}, 'json');
@@ -390,7 +390,7 @@ var exportFunc = execMain(function() {
 
 		var jobs = Promise.resolve({'data':1});
 		if (kernel.getProp('expp')) {
-			jobs = $.ppost('https://cstimer.net/userdata2.php', {
+			jobs = $.ppost('userdata2.php', {
 				'id': id,
 				'cnt': 1
 			}, 'json');
@@ -767,7 +767,7 @@ var exportFunc = execMain(function() {
 		kernel.regListener('export', 'property', procSignal, /^atexpa$/);
 		kernel.regListener('export', 'export', procSignal, /^account$/);
 		kernel.regProp('kernel', 'atexpa', 1, PROPERTY_AUTOEXP, ['a', ['n', 'f', 'id', 'wca', 'ggl', 'a'], PROPERTY_AUTOEXP_OPT.split('|')]);
-		kernel.regProp('kernel', 'atexpi', ~1, 'Auto Export Interval (Solves)', [100, [50, 100, 200, 500], ['50', '100', '200', '500']]);
+		kernel.regProp('kernel', 'atexpi', ~1, 'Auto Export Interval (Solves)', [5, [1, 5, 10, 50, 100], ['1', '5', '10', '50', '100']]);
 		kernel.regProp('kernel', 'expp', 0, PROPERTY_IMPPREV, [false]);
 
 		kernel.addButton('export', BUTTON_EXPORT, showExportDiv, 2);
