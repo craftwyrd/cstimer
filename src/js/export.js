@@ -75,7 +75,11 @@ var exportFunc = execMain(function() {
 					solveRm += Math.max(times.length - timesNew.length, 0);
 				}
 			}
-			if ($.confirm(IMPORT_FINAL_CONFIRM
+			if (window.__autoSyncImport && sessionDelta == 0) {
+				window.__autoSyncImport = false;
+				return Promise.reject();
+			}
+			if (window.__autoSyncImport || $.confirm(IMPORT_FINAL_CONFIRM
 					.replace("%d", sessionDelta)
 					.replace("%a", solveAdd)
 					.replace("%r", solveRm)
@@ -773,10 +777,11 @@ var exportFunc = execMain(function() {
 			var files = val['files'] || [];
 			if (!files.length) return;
 			var serverTime = new Date(files[0].modifiedTime).getTime();
-			var seen = ~~localStorage['syncSeen'];
+			var seen = parseInt(localStorage['syncSeen']) || 0;
 			var hasLocal = !!localStorage['properties'] && Object.keys(localStorage).some(function(k) { return k.indexOf('session') == 0; });
 			if (serverTime > seen && (!hasLocal || seen > 0)) {
 				localStorage['syncSeen'] = serverTime;
+				window.__autoSyncImport = true;
 				downloadData({ target: inServ[0], autoSync: true });
 			}
 		}).catch(function() {});
