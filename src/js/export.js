@@ -754,7 +754,7 @@ var exportFunc = execMain(function() {
 
 	function newTimePushed() {
 		solvesAfterExport += 1;
-		if (solvesAfterExport >= kernel.getProp('atexpi', 100)) {
+		if (solvesAfterExport >= kernel.getProp('atexpi', 5)) {
 			var atexpa = kernel.getProp('atexpa', 'id');
 			if (atexpa == 'n') {
 				return;
@@ -789,7 +789,7 @@ var exportFunc = execMain(function() {
 		kernel.regListener('export', 'property', procSignal, /^atexpa$/);
 		kernel.regListener('export', 'export', procSignal, /^account$/);
 		kernel.regProp('kernel', 'atexpa', 1, PROPERTY_AUTOEXP, ['id', ['n', 'f', 'id', 'wca', 'ggl', 'a'], PROPERTY_AUTOEXP_OPT.split('|')]);
-		kernel.regProp('kernel', 'atexpi', ~1, 'Auto Export Interval (Solves)', [5, [1, 5, 10, 50, 100], ['1', '5', '10', '50', '100']]);
+		kernel.regProp('kernel', 'atexpi', ~1, '自动导出间隔（把）', [5, [1, 5, 10, 50, 100], ['1', '5', '10', '50', '100']]);
 		kernel.regProp('kernel', 'expp', 0, PROPERTY_IMPPREV, [false]);
 
 		kernel.addButton('export', BUTTON_EXPORT, showExportDiv, 2);
