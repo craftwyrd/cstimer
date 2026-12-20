@@ -292,6 +292,7 @@ execMain(function(timer) {
 				'wvls': 'oll',
 				'zbls': 'eoll',
 				'f2l': 'f2l',
+				'f2ltrap': 'f2l',
 				'lsll2': 'f2l'
 			}[curScrType];
 			if (chkstep) {
