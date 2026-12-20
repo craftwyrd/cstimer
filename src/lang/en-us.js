@@ -221,6 +221,7 @@ var scrdata = [
 		['PLL', "pll", 0],
 		['OLL', "oll", 0],
 		['last slot + last layer', "lsll2", 0],
+		['F2L trapped slot', "f2ltrap", 0],
 		['last layer', "ll", 0],
 		['ZBLL', "zbll", 0],
 		['ZBLLx2', "zbllx2", 0],

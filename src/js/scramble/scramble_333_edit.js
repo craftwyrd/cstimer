@@ -391,6 +391,29 @@ var scramble_333 = (function(getNPerm, setNPerm, getNParity, rn, rndEl) {
 		return getAnyScramble(0xffff7654ffff, 0xffff0000ffff, 0xffffffff, 0xffffffff, neut);
 	}
 
+	// F2L trapped-slot drill: cross + 2 slots solved, target pair's corner
+	// and/or edge trapped in another slot (random slots/variant/orientation)
+	function getF2LTrapScramble(type, length, cases, neut) {
+		var ep = [-1,-1,-1,-1, 4,5,6,7, -1,-1,-1,-1];
+		var eo = [-1,-1,-1,-1, 0,0,0,0, -1,-1,-1,-1];
+		var cp = [-1,-1,-1,-1, -1,-1,-1,-1];
+		var co = [-1,-1,-1,-1, -1,-1,-1,-1];
+		var T = rn(4); // target slot 0=FR 1=FL 2=BL 3=BR
+		var S = (T + 1 + rn(3)) % 4; // trap slot
+		for (var i = 0; i < 4; i++) {
+			if (i != T && i != S) { // solved slot
+				cp[4 + i] = 4 + i; co[4 + i] = 0;
+				ep[8 + i] = 8 + i; eo[8 + i] = 0;
+			}
+		}
+		var variant = rn(3); // 0 corner only, 1 edge only, 2 both
+		if (variant != 1) { cp[4 + S] = 4 + T; cp[4 + T] = 4 + S; }
+		if (variant != 0) { ep[8 + S] = 8 + T; ep[8 + T] = 8 + S; }
+		if (variant == 0) { ep[8 + T] = 8 + T; eo[8 + T] = 0; ep[8 + S] = rn(4); }
+		if (variant == 1) { cp[4 + T] = 4 + T; co[4 + T] = 0; cp[4 + S] = rn(4); }
+		return getAnyScramble(ep, eo, cp, co, neut);
+	}
+
 	function genZBLLMap() {
 		var isVisited = [];
 		var zbll_map = [];
@@ -1180,6 +1203,7 @@ var scramble_333 = (function(getNPerm, setNPerm, getNParity, rn, rndEl) {
 		('ll', getLLScramble)
 		('lsll2', getLSLLScramble, [f2lfilter, f2lprobs, getF2LImage.bind(null, 'GGGGDGGGGGGGGRRGRRGGGBBGBBG', f2l_map, f2lprobs)])
 		('f2l', getF2LScramble)
+		('f2ltrap', getF2LTrapScramble)
 		('zbll', getZBLLScramble, [zbfilter, zbprobs, getZBLLImage, identZBLL])
 		('zbllx2', getZBLLx2Scramble, [zbfilter, zbprobs, getZBLLImage])
 		('zzll', getZZLLScramble)

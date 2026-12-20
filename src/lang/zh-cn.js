@@ -221,6 +221,7 @@ var scrdata = [
 		['PLL', "pll", 0],
 		['OLL', "oll", 0],
 		['F2L单组', "lsll2", 0],
+		['F2L困槽', "f2ltrap", 0],
 		['顶层训练', "ll", 0],
 		['ZBLL', "zbll", 0],
 		['ZBLLx2', "zbllx2", 0],
